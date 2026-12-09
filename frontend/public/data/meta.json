@@ -1,18 +1,18 @@
 {
-  "generated_at": "2026-12-09T20:51:59+00:00",
+  "generated_at": "2026-12-09T20:58:56+00:00",
   "total_active_jobs": 2,
   "nacional_remoto_jobs": 2,
   "salvador_rms_jobs": 0,
   "total_companies": 50,
-  "automated_companies_ok": 36,
+  "automated_companies_ok": 49,
   "run_stats": {
-    "duration_seconds": 14.27,
+    "duration_seconds": 16.1,
     "companies_scanned": 50,
     "raw_jobs_inspected": 3214,
     "stage1_candidates": 2,
-    "new_jobs_accepted": 2,
+    "new_jobs_accepted": 0,
     "ai_rejected_count": 0,
-    "gemini_enrichment_enabled": false,
+    "gemini_enrichment_enabled": true,
     "gemini_calls_used": 0
   }
 }
