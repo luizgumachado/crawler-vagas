@@ -1,0 +1,57 @@
+[
+  {
+    "uid": "serasa-experian-ff0fab95554d1444",
+    "company_id": "serasa-experian",
+    "company_index": 1,
+    "company_name": "Serasa Experian",
+    "group": "nacional_remoto",
+    "sector": "Big Techs, Bancos, Fintechs & Dados",
+    "title": "Engenheiro(a) Fullstack Java & Angular Júnior",
+    "url": "https://jobs.smartrecruiters.com/Experian/744000164755529",
+    "location": "São Paulo - BR - Remoto",
+    "work_model": "Remoto",
+    "seniority": "Júnior",
+    "category": "Fullstack",
+    "tech_tags": [
+      "Java",
+      "Angular"
+    ],
+    "summary_pt": "Oportunidade de Júnior na trilha de Fullstack em Serasa Experian (Remoto — São Paulo - BR - Remoto). Stack identificada: Java, Angular.",
+    "match_keywords": [
+      "angular",
+      "fullstack",
+      "java"
+    ],
+    "source_type": "smartrecruiters:Experian",
+    "published_at": "2026-12-02T09:41:42.992Z",
+    "first_seen_at": "2026-12-09T20:13:46+00:00",
+    "last_seen_at": "2026-12-09T20:29:41+00:00",
+    "is_active": true,
+    "enriched_by_ai": false
+  },
+  {
+    "uid": "vtex-cf325d4e022ba3b1",
+    "company_id": "vtex",
+    "company_index": 31,
+    "company_name": "VTEX",
+    "group": "nacional_remoto",
+    "sector": "Startups & Scale-ups Remote-First",
+    "title": "Data Intern",
+    "url": "https://job-boards.greenhouse.io/vtex/jobs/6279873004",
+    "location": "São Paulo, Sao Paulo, Brazil",
+    "work_model": "Remoto",
+    "seniority": "Estágio",
+    "category": "Dados & Analytics",
+    "tech_tags": [],
+    "summary_pt": "Oportunidade de Estágio em Dados & Analytics (Remoto — São Paulo, Sao Paulo, Brazil). We are looking for a Data Insights Intern to join our team in São Paulo. You will support our growing Data Insights area with measurement, in-depth reporting and...",
+    "match_keywords": [
+      "data"
+    ],
+    "source_type": "greenhouse:vtex",
+    "published_at": "2026-12-03T13:58:44-05:00",
+    "first_seen_at": "2026-12-09T20:13:46+00:00",
+    "last_seen_at": "2026-12-09T20:29:41+00:00",
+    "is_active": true,
+    "enriched_by_ai": false
+  }
+]

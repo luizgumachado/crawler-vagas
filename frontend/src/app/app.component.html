@@ -1,0 +1,843 @@
+<mat-drawer-container class="app-shell" autosize>
+  <!-- =====================================================================
+       SIDE SHEET (Material 3 Details Drawer)
+       ===================================================================== -->
+  <mat-drawer
+    mode="over"
+    position="end"
+    class="detail-drawer"
+    [opened]="state.selectedJob() !== null"
+    (closedStart)="closeJobDetails()"
+  >
+    @if (state.selectedJob(); as job) {
+      <div class="drawer-inner">
+        <div class="drawer-topbar">
+          <span class="group-pill" [class.salvador]="job.group === 'salvador_rms'">
+            <span class="ms-icon filled">{{ job.group === 'salvador_rms' ? 'location_city' : 'public' }}</span>
+            {{ job.group === 'salvador_rms' ? 'Radar Salvador & RMS' : 'Radar Nacional 100% Remoto' }}
+          </span>
+          <button mat-icon-button (click)="closeJobDetails()" aria-label="Fechar detalhes">
+            <span class="ms-icon">close</span>
+          </button>
+        </div>
+
+        <div class="drawer-company-row">
+          <div class="company-avatar">{{ job.company_name.slice(0, 2).toUpperCase() }}</div>
+          <div>
+            <div class="company-title">{{ job.company_name }}</div>
+            <div class="company-sector">#{{ job.company_index }} • {{ job.sector }}</div>
+          </div>
+        </div>
+
+        <h2 class="drawer-job-title">{{ job.title }}</h2>
+
+        <div class="badge-cluster">
+          <span class="m3-badge primary">
+            <span class="ms-icon">school</span> {{ job.seniority }}
+          </span>
+          <span class="m3-badge tertiary">
+            <span class="ms-icon">terminal</span> {{ job.category }}
+          </span>
+          <span class="m3-badge secondary">
+            <span class="ms-icon">home_work</span> {{ job.work_model }}
+          </span>
+          @if (job.enriched_by_ai) {
+            <span class="m3-badge ai-spark">
+              <span class="ms-icon filled">auto_awesome</span> Gemini AI
+            </span>
+          }
+        </div>
+
+        <div class="drawer-section">
+          <div class="section-label">Localidade & Fonte</div>
+          <p class="section-body">
+            <strong>{{ job.location }}</strong><br />
+            <span class="muted-small">Coletada via {{ job.source_type }} • Detectada {{ formatRelativeTime(job.first_seen_at) }}</span>
+          </p>
+        </div>
+
+        <div class="drawer-section">
+          <div class="section-label">Resumo da Oportunidade</div>
+          <p class="section-body summary-box">{{ job.summary_pt }}</p>
+        </div>
+
+        @if (job.tech_tags.length > 0) {
+          <div class="drawer-section">
+            <div class="section-label">Stack & Tecnologias Identificadas</div>
+            <div class="tag-row">
+              @for (tag of job.tech_tags; track tag) {
+                <span class="tech-pill">{{ tag }}</span>
+              }
+            </div>
+          </div>
+        }
+
+        @if (state.getCompanyForJob(job); as comp) {
+          <div class="drawer-section">
+            <div class="section-label">Nota Estratégica da Empresa</div>
+            <div class="company-note-card">
+              <span class="ms-icon">tips_and_updates</span>
+              <div>
+                <strong>{{ comp.ats_label }}</strong>
+                <p>{{ comp.notes }}</p>
+              </div>
+            </div>
+          </div>
+        }
+
+        <div class="drawer-section">
+          <div class="section-label">Meu Controle de Candidatura</div>
+          <div class="tracker-actions-row">
+            <button
+              mat-stroked-button
+              [class.active-track]="state.getTrackState(job.uid) === 'saved'"
+              (click)="onTrackAction($event, job, 'saved')"
+            >
+              <span class="ms-icon" [class.filled]="state.getTrackState(job.uid) === 'saved'">bookmark</span>
+              {{ state.getTrackState(job.uid) === 'saved' ? 'Salva' : 'Salvar' }}
+            </button>
+            <button
+              mat-stroked-button
+              [class.active-track]="state.getTrackState(job.uid) === 'applied'"
+              (click)="onTrackAction($event, job, 'applied')"
+            >
+              <span class="ms-icon" [class.filled]="state.getTrackState(job.uid) === 'applied'">task_alt</span>
+              {{ state.getTrackState(job.uid) === 'applied' ? 'Candidatado' : 'Já apliquei' }}
+            </button>
+            <button
+              mat-icon-button
+              matTooltip="Ocultar vaga"
+              (click)="onTrackAction($event, job, 'hidden')"
+            >
+              <span class="ms-icon">visibility_off</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="drawer-cta">
+          <a
+            mat-flat-button
+            color="primary"
+            class="apply-cta-btn"
+            [href]="job.url"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="ms-icon">open_in_new</span>
+            Candidatar-se no Portal Oficial
+          </a>
+        </div>
+      </div>
+    }
+  </mat-drawer>
+
+  <!-- =====================================================================
+       MAIN CONTENT
+       ===================================================================== -->
+  <mat-drawer-content class="main-canvas">
+    @if (state.loading()) {
+      <mat-progress-bar mode="indeterminate" class="top-loader"></mat-progress-bar>
+    }
+
+    <!-- Top App Bar (Material You Android Header) -->
+    <header class="m3-topbar">
+      <div class="topbar-inner">
+        <div class="brand-cluster">
+          <div class="brand-logo">
+            <span class="ms-icon filled">radar</span>
+          </div>
+          <div>
+            <h1 class="brand-title">Radar Vagas SWE</h1>
+            <p class="brand-subtitle">Estágio, Júnior & Bolsas • SWE, IA e Dados</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          @if (state.meta(); as meta) {
+            <div class="sync-pill" [matTooltip]="'Última varredura: ' + (meta.generated_at | date:'dd/MM/yyyy HH:mm')">
+              <span class="pulse-dot"></span>
+              <span>Atualizado {{ formatRelativeTime(meta.generated_at) }}</span>
+            </div>
+          }
+
+          <button
+            mat-icon-button
+            [matMenuTriggerFor]="backupMenu"
+            matTooltip="Backup das minhas candidaturas"
+            aria-label="Menu de backup"
+          >
+            <span class="ms-icon">cloud_sync</span>
+          </button>
+          <mat-menu #backupMenu="matMenu">
+            <button mat-menu-item (click)="state.exportTrackerJson()">
+              <span class="ms-icon" style="margin-right: 10px">download</span>
+              <span>Exportar candidaturas (.json)</span>
+            </button>
+            <button mat-menu-item (click)="fileInput.click()">
+              <span class="ms-icon" style="margin-right: 10px">upload</span>
+              <span>Importar backup (.json)</span>
+            </button>
+            <button mat-menu-item (click)="state.loadAllData()">
+              <span class="ms-icon" style="margin-right: 10px">refresh</span>
+              <span>Recarregar dados agora</span>
+            </button>
+          </mat-menu>
+          <input
+            #fileInput
+            type="file"
+            accept="application/json"
+            hidden
+            (change)="onImportFileSelected($event)"
+          />
+
+          <button
+            mat-icon-button
+            (click)="state.toggleTheme()"
+            [matTooltip]="state.darkMode() ? 'Alternar para modo claro' : 'Alternar para modo escuro'"
+            aria-label="Alternar tema"
+          >
+            <span class="ms-icon filled">{{ state.darkMode() ? 'light_mode' : 'dark_mode' }}</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-wrapper">
+      <!-- Expressive Material 3 Tonal KPI Cards -->
+      <section class="kpi-grid" aria-label="Resumo do Radar">
+        <div
+          class="kpi-card primary-tonal"
+          matRipple
+          (click)="state.scopeFilter.set('all'); state.activeView.set('jobs')"
+        >
+          <div class="kpi-icon"><span class="ms-icon filled">work</span></div>
+          <div class="kpi-data">
+            <span class="kpi-value">{{ state.jobs().length }}</span>
+            <span class="kpi-label">Vagas Ativas no Perfil</span>
+            <span class="kpi-sub">De {{ state.totalRawInspected() | number }} vagas brutas filtradas</span>
+          </div>
+        </div>
+
+        <div
+          class="kpi-card secondary-tonal"
+          matRipple
+          (click)="state.scopeFilter.set('nacional_remoto'); state.activeView.set('jobs')"
+        >
+          <div class="kpi-icon"><span class="ms-icon filled">public</span></div>
+          <div class="kpi-data">
+            <span class="kpi-value">{{ state.meta()?.nacional_remoto_jobs ?? 0 }}</span>
+            <span class="kpi-label">Nacional 100% Remoto</span>
+            <span class="kpi-sub">35 grandes empresas monitoradas</span>
+          </div>
+        </div>
+
+        <div
+          class="kpi-card tertiary-tonal"
+          matRipple
+          (click)="state.scopeFilter.set('salvador_rms'); state.activeView.set('jobs')"
+        >
+          <div class="kpi-icon"><span class="ms-icon filled">location_city</span></div>
+          <div class="kpi-data">
+            <span class="kpi-value">{{ state.meta()?.salvador_rms_jobs ?? 0 }}</span>
+            <span class="kpi-label">Salvador & RMS (Bahia)</span>
+            <span class="kpi-sub">15 empresas, polos e institutos P&D</span>
+          </div>
+        </div>
+
+        <div
+          class="kpi-card neutral-tonal"
+          matRipple
+          (click)="state.activeView.set('companies')"
+        >
+          <div class="kpi-icon"><span class="ms-icon filled">hub</span></div>
+          <div class="kpi-data">
+            <span class="kpi-value">{{ state.companies().length || 50 }}</span>
+            <span class="kpi-label">Empresas no Ecossistema</span>
+            <span class="kpi-sub">{{ state.meta()?.automated_companies_ok ?? 0 }} APIs/portais diretos online</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Material 3 Segmented Navigation Pills -->
+      <nav class="segmented-nav" aria-label="Seções principais">
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="state.activeView() === 'jobs'"
+          (click)="state.activeView.set('jobs')"
+        >
+          <span class="ms-icon" [class.filled]="state.activeView() === 'jobs'">explore</span>
+          <span>Vagas no Radar</span>
+          <span class="seg-count">{{ state.filteredJobs().length }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="state.activeView() === 'companies'"
+          (click)="state.activeView.set('companies')"
+        >
+          <span class="ms-icon" [class.filled]="state.activeView() === 'companies'">domain</span>
+          <span>Mapa das 50 Empresas</span>
+          <span class="seg-count">50</span>
+        </button>
+
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="state.activeView() === 'tracker'"
+          (click)="state.activeView.set('tracker')"
+        >
+          <span class="ms-icon" [class.filled]="state.activeView() === 'tracker'">bookmarks</span>
+          <span>Minhas Candidaturas</span>
+          <span class="seg-count">{{ state.trackerCounts().applied + state.trackerCounts().saved }}</span>
+        </button>
+      </nav>
+
+      <!-- ===================================================================
+           VIEW 1: EXPLORADOR DE VAGAS
+           =================================================================== -->
+      @if (state.activeView() === 'jobs') {
+        <section class="filter-surface">
+          <!-- Pixel Launcher Style Pill Search Bar -->
+          <div class="m3-search-bar">
+            <span class="ms-icon search-lead">search</span>
+            <input
+              type="text"
+              [ngModel]="state.searchQuery()"
+              (ngModelChange)="state.searchQuery.set($event)"
+              placeholder="Buscar por cargo, empresa, stack (Java, Python, Angular, IA, Dados)..."
+              aria-label="Buscar vagas"
+            />
+            @if (state.searchQuery()) {
+              <button mat-icon-button (click)="state.searchQuery.set('')" aria-label="Limpar busca">
+                <span class="ms-icon">close</span>
+              </button>
+            }
+          </div>
+
+          <!-- Quick Scope Filter Chips -->
+          <div class="quick-pills-row">
+            <button
+              type="button"
+              class="m3-filter-chip"
+              [class.selected]="state.scopeFilter() === 'all'"
+              (click)="state.scopeFilter.set('all')"
+            >
+              <span class="ms-icon">apps</span> Todas
+            </button>
+            <button
+              type="button"
+              class="m3-filter-chip"
+              [class.selected]="state.scopeFilter() === 'nacional_remoto'"
+              (click)="state.scopeFilter.set('nacional_remoto')"
+            >
+              <span class="ms-icon">public</span> Nacional 100% Remoto
+            </button>
+            <button
+              type="button"
+              class="m3-filter-chip"
+              [class.selected]="state.scopeFilter() === 'salvador_rms'"
+              (click)="state.scopeFilter.set('salvador_rms')"
+            >
+              <span class="ms-icon">location_city</span> Salvador & RMS
+            </button>
+            <button
+              type="button"
+              class="m3-filter-chip"
+              [class.selected]="state.scopeFilter() === 'recent48h'"
+              (click)="state.scopeFilter.set('recent48h')"
+            >
+              <span class="ms-icon">bolt</span> Novas (48h)
+            </button>
+
+            <span class="chip-divider"></span>
+
+            @for (tag of state.availableTechTags(); track tag) {
+              <button
+                type="button"
+                class="m3-filter-chip tech-chip"
+                [class.selected]="state.selectedTech() === tag"
+                (click)="state.selectedTech.set(state.selectedTech() === tag ? 'all' : tag)"
+              >
+                {{ tag }}
+              </button>
+            }
+          </div>
+
+          <!-- Structured Dropdown Filters -->
+          <div class="structured-filters-grid">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Senioridade / Tipo</mat-label>
+              <mat-select
+                multiple
+                [ngModel]="state.selectedSeniorities()"
+                (ngModelChange)="state.selectedSeniorities.set($event)"
+              >
+                @for (s of seniorityOptions; track s) {
+                  <mat-option [value]="s">{{ s }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Trilha Técnica</mat-label>
+              <mat-select
+                multiple
+                [ngModel]="state.selectedCategories()"
+                (ngModelChange)="state.selectedCategories.set($event)"
+              >
+                @for (cat of categoryOptions; track cat) {
+                  <mat-option [value]="cat">{{ cat }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Modalidade</mat-label>
+              <mat-select
+                multiple
+                [ngModel]="state.selectedWorkModels()"
+                (ngModelChange)="state.selectedWorkModels.set($event)"
+              >
+                @for (wm of workModelOptions; track wm) {
+                  <mat-option [value]="wm">{{ wm }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Empresa</mat-label>
+              <mat-select
+                [ngModel]="state.selectedCompanyId()"
+                (ngModelChange)="state.selectedCompanyId.set($event)"
+              >
+                <mat-option value="all">Todas as 50 empresas</mat-option>
+                @for (comp of state.companies(); track comp.company_id) {
+                  <mat-option [value]="comp.company_id">
+                    #{{ comp.index }} {{ comp.name }} ({{ comp.active_filtered_count }})
+                  </mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <button mat-stroked-button class="clear-btn" (click)="state.resetJobFilters()">
+              <span class="ms-icon">filter_alt_off</span>
+              Limpar filtros
+            </button>
+          </div>
+        </section>
+
+        <!-- Jobs Grid -->
+        @if (state.filteredJobs().length > 0) {
+          <section class="jobs-grid" aria-label="Lista de vagas filtradas">
+            @for (job of state.filteredJobs(); track job.uid) {
+              <article
+                class="m3-job-card"
+                [class.is-applied]="state.getTrackState(job.uid) === 'applied'"
+                [class.is-saved]="state.getTrackState(job.uid) === 'saved'"
+                matRipple
+                (click)="openJobDetails(job)"
+              >
+                <div class="card-top">
+                  <div class="company-chip-row">
+                    <div class="company-mini-avatar">{{ job.company_name.slice(0, 2).toUpperCase() }}</div>
+                    <div>
+                      <span class="card-company-name">{{ job.company_name }}</span>
+                      <span class="card-location">{{ job.location }}</span>
+                    </div>
+                  </div>
+
+                  <div class="card-quick-badges">
+                    @if (state.isRecentJob(job.first_seen_at, 48)) {
+                      <span class="new-pill">NOVA</span>
+                    }
+                    <span class="group-mini-pill" [class.salvador]="job.group === 'salvador_rms'">
+                      {{ job.group === 'salvador_rms' ? 'Salvador/RMS' : 'Nacional Remoto' }}
+                    </span>
+                  </div>
+                </div>
+
+                <h3 class="card-job-title">{{ job.title }}</h3>
+
+                <div class="badge-cluster compact">
+                  <span class="m3-badge primary">{{ job.seniority }}</span>
+                  <span class="m3-badge tertiary">{{ job.category }}</span>
+                  <span class="m3-badge secondary">{{ job.work_model }}</span>
+                </div>
+
+                <p class="card-summary">{{ job.summary_pt }}</p>
+
+                @if (job.tech_tags.length > 0) {
+                  <div class="tag-row">
+                    @for (t of job.tech_tags; track t) {
+                      <span class="tech-pill">{{ t }}</span>
+                    }
+                  </div>
+                }
+
+                <div class="card-footer">
+                  <span class="seen-time">
+                    <span class="ms-icon">schedule</span>
+                    {{ formatRelativeTime(job.first_seen_at) }}
+                  </span>
+
+                  <div class="card-actions">
+                    <button
+                      mat-icon-button
+                      [matTooltip]="state.getTrackState(job.uid) === 'saved' ? 'Remover dos salvos' : 'Salvar vaga'"
+                      (click)="onTrackAction($event, job, 'saved')"
+                    >
+                      <span class="ms-icon" [class.filled]="state.getTrackState(job.uid) === 'saved'">bookmark</span>
+                    </button>
+
+                    <button
+                      mat-icon-button
+                      [matTooltip]="state.getTrackState(job.uid) === 'applied' ? 'Desmarcar candidatura' : 'Marcar como candidatado'"
+                      (click)="onTrackAction($event, job, 'applied')"
+                    >
+                      <span class="ms-icon" [class.filled]="state.getTrackState(job.uid) === 'applied'">task_alt</span>
+                    </button>
+
+                    <a
+                      mat-flat-button
+                      color="primary"
+                      class="card-apply-link"
+                      [href]="job.url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      (click)="$event.stopPropagation()"
+                    >
+                      Aplicar
+                      <span class="ms-icon">arrow_outward</span>
+                    </a>
+                  </div>
+                </div>
+              </article>
+            }
+          </section>
+        } @else if (!state.loading()) {
+          <section class="empty-state-card">
+            <div class="empty-icon-circle">
+              <span class="ms-icon filled">manage_search</span>
+            </div>
+            <h3>Nenhuma vaga aberta com esses filtros exatos hoje</h3>
+            <p>
+              O crawler inspecionou <strong>{{ state.totalRawInspected() | number }}</strong> vagas ativas nas 50 empresas e descartou
+              automaticamente cargos Pleno/Sênior, áreas não-tech e vagas presenciais fora de Salvador/RMS.
+            </p>
+            <div class="empty-actions">
+              <button mat-flat-button color="primary" (click)="state.resetJobFilters()">
+                <span class="ms-icon">restart_alt</span>
+                Ver todas as vagas ativas
+              </button>
+              <button mat-stroked-button (click)="state.activeView.set('companies')">
+                <span class="ms-icon">domain</span>
+                Explorar as 50 empresas
+              </button>
+            </div>
+          </section>
+        }
+
+        <!-- Atalhos Rápidos para Programas Sazonais & Editais de Bolsas -->
+        @if (state.highlightedPortals().length > 0) {
+          <section class="seasonal-banner">
+            <div class="seasonal-header">
+              <div>
+                <h3>Radar de Programas Sazonais & Editais de P&D (Salvador + Nacional)</h3>
+                <p>Acesso direto aos portais de bolsas de IA/SWE e programas anuais de estágio/bootcamp das empresas-chave.</p>
+              </div>
+              <button mat-stroked-button (click)="state.activeView.set('companies')">
+                Ver todas as 50
+              </button>
+            </div>
+            <div class="seasonal-grid">
+              @for (p of state.highlightedPortals(); track p.company_id) {
+                <a
+                  class="seasonal-chip-card"
+                  [href]="p.careers_url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  matRipple
+                >
+                  <div>
+                    <strong>{{ p.name }}</strong>
+                    <span>{{ p.notes }}</span>
+                  </div>
+                  <span class="ms-icon">open_in_new</span>
+                </a>
+              }
+            </div>
+          </section>
+        }
+      }
+
+      <!-- ===================================================================
+           VIEW 2: MAPA & SAÚDE DAS 50 EMPRESAS
+           =================================================================== -->
+      @if (state.activeView() === 'companies') {
+        <section class="filter-surface">
+          <div class="m3-search-bar">
+            <span class="ms-icon search-lead">search</span>
+            <input
+              type="text"
+              [ngModel]="state.companySearch()"
+              (ngModelChange)="state.companySearch.set($event)"
+              placeholder="Filtrar entre as 50 empresas por nome, setor, ATS (Gupy, Greenhouse, Workday, Ashby)..."
+              aria-label="Buscar empresas"
+            />
+            @if (state.companySearch()) {
+              <button mat-icon-button (click)="state.companySearch.set('')">
+                <span class="ms-icon">close</span>
+              </button>
+            }
+          </div>
+
+          <div class="quick-pills-row">
+            <button
+              type="button"
+              class="m3-filter-chip"
+              [class.selected]="state.companyGroupFilter() === 'all'"
+              (click)="state.companyGroupFilter.set('all')"
+            >
+              Todas (50)
+            </button>
+            <button
+              type="button"
+              class="m3-filter-chip"
+              [class.selected]="state.companyGroupFilter() === 'nacional_remoto'"
+              (click)="state.companyGroupFilter.set('nacional_remoto')"
+            >
+              Nacional 100% Remoto (35)
+            </button>
+            <button
+              type="button"
+              class="m3-filter-chip"
+              [class.selected]="state.companyGroupFilter() === 'salvador_rms'"
+              (click)="state.companyGroupFilter.set('salvador_rms')"
+            >
+              Salvador & RMS (15)
+            </button>
+
+            <span class="chip-divider"></span>
+
+            <button
+              type="button"
+              class="m3-filter-chip"
+              [class.selected]="state.companyHealthFilter() === 'ok'"
+              (click)="state.companyHealthFilter.set(state.companyHealthFilter() === 'ok' ? 'all' : 'ok')"
+            >
+              Com vagas no perfil
+            </button>
+            <button
+              type="button"
+              class="m3-filter-chip"
+              [class.selected]="state.companyHealthFilter() === 'empty'"
+              (click)="state.companyHealthFilter.set(state.companyHealthFilter() === 'empty' ? 'all' : 'empty')"
+            >
+              API ativa (0 no perfil hoje)
+            </button>
+            <button
+              type="button"
+              class="m3-filter-chip"
+              [class.selected]="state.companyHealthFilter() === 'manual_or_pending'"
+              (click)="state.companyHealthFilter.set(state.companyHealthFilter() === 'manual_or_pending' ? 'all' : 'manual_or_pending')"
+            >
+              Busca Google / Mural
+            </button>
+          </div>
+        </section>
+
+        <section class="companies-grid" aria-label="Diretório das 50 empresas">
+          @for (comp of state.filteredCompanies(); track comp.company_id) {
+            <article class="m3-company-card">
+              <div class="comp-card-header">
+                <div class="comp-title-group">
+                  <span class="comp-index">#{{ comp.index < 10 ? '0' + comp.index : comp.index }}</span>
+                  <div>
+                    <h3>{{ comp.name }}</h3>
+                    <span class="comp-sector">{{ comp.sector }}</span>
+                  </div>
+                </div>
+
+                <span class="health-pill" [attr.data-status]="comp.status">
+                  <span class="ms-icon filled">{{ healthIcon(comp.status) }}</span>
+                  {{ healthLabel(comp.status) }}
+                </span>
+              </div>
+
+              <p class="comp-notes">{{ comp.notes }}</p>
+
+              <div class="comp-metrics-row">
+                <div class="metric-box">
+                  <span class="m-label">Conector Ativo</span>
+                  <span class="m-val">{{ comp.active_source !== '-' ? comp.active_source : comp.ats_label }}</span>
+                </div>
+                <div class="metric-box">
+                  <span class="m-label">Brutas Lidas</span>
+                  <span class="m-val">{{ comp.raw_found }}</span>
+                </div>
+                <div class="metric-box highlight">
+                  <span class="m-label">No Perfil Jr/Estágio</span>
+                  <span class="m-val">{{ comp.active_filtered_count }}</span>
+                </div>
+              </div>
+
+              <div class="comp-card-footer">
+                <span class="group-mini-pill" [class.salvador]="comp.group === 'salvador_rms'">
+                  {{ comp.group === 'salvador_rms' ? 'Salvador & RMS' : 'Nacional Remoto' }}
+                </span>
+
+                <div class="comp-actions">
+                  @if (comp.active_filtered_count > 0) {
+                    <button mat-flat-button color="primary" (click)="state.filterByCompany(comp.company_id)">
+                      Ver {{ comp.active_filtered_count }} vaga(s)
+                    </button>
+                  }
+                  <a
+                    mat-stroked-button
+                    [href]="comp.careers_url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Portal Oficial
+                    <span class="ms-icon">open_in_new</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+          }
+        </section>
+      }
+
+      <!-- ===================================================================
+           VIEW 3: MINHAS CANDIDATURAS & SALVAS
+           =================================================================== -->
+      @if (state.activeView() === 'tracker') {
+        <section class="filter-surface">
+          <div class="tracker-header-row">
+            <div class="quick-pills-row">
+              <button
+                type="button"
+                class="m3-filter-chip"
+                [class.selected]="state.trackerFilter() === 'applied'"
+                (click)="state.trackerFilter.set('applied')"
+              >
+                <span class="ms-icon filled">task_alt</span>
+                Candidatadas ({{ state.trackerCounts().applied }})
+              </button>
+              <button
+                type="button"
+                class="m3-filter-chip"
+                [class.selected]="state.trackerFilter() === 'saved'"
+                (click)="state.trackerFilter.set('saved')"
+              >
+                <span class="ms-icon filled">bookmark</span>
+                Salvas ({{ state.trackerCounts().saved }})
+              </button>
+              <button
+                type="button"
+                class="m3-filter-chip"
+                [class.selected]="state.trackerFilter() === 'hidden'"
+                (click)="state.trackerFilter.set('hidden')"
+              >
+                <span class="ms-icon">visibility_off</span>
+                Ocultas ({{ state.trackerCounts().hidden }})
+              </button>
+            </div>
+
+            <div class="backup-btns">
+              <button mat-stroked-button (click)="state.exportTrackerJson()">
+                <span class="ms-icon">download</span> Exportar JSON
+              </button>
+              <button mat-stroked-button (click)="fileInput.click()">
+                <span class="ms-icon">upload</span> Importar JSON
+              </button>
+            </div>
+          </div>
+        </section>
+
+        @if (state.trackedList().length > 0) {
+          <section class="jobs-grid">
+            @for (item of state.trackedList(); track item.record.uid) {
+              <article class="m3-job-card">
+                <div class="card-top">
+                  <div class="company-chip-row">
+                    <div class="company-mini-avatar">
+                      {{ (item.liveJob?.company_name || item.record.jobSnapshot?.company_name || 'VG').slice(0, 2).toUpperCase() }}
+                    </div>
+                    <div>
+                      <span class="card-company-name">
+                        {{ item.liveJob?.company_name || item.record.jobSnapshot?.company_name || 'Empresa' }}
+                      </span>
+                      <span class="card-location">
+                        {{ item.liveJob?.location || item.record.jobSnapshot?.location || '' }}
+                      </span>
+                    </div>
+                  </div>
+                  <span class="group-mini-pill">
+                    {{ item.liveJob ? 'Ativa no ATS' : 'Encerrada no ATS' }}
+                  </span>
+                </div>
+
+                <h3 class="card-job-title">
+                  {{ item.liveJob?.title || item.record.jobSnapshot?.title || item.record.uid }}
+                </h3>
+
+                <div class="badge-cluster compact">
+                  <span class="m3-badge primary">
+                    {{ item.liveJob?.seniority || item.record.jobSnapshot?.seniority || '—' }}
+                  </span>
+                  <span class="m3-badge secondary">
+                    {{ item.liveJob?.work_model || item.record.jobSnapshot?.work_model || '—' }}
+                  </span>
+                </div>
+
+                <div class="card-footer">
+                  <span class="seen-time">
+                    Atualizado {{ formatRelativeTime(item.record.updatedAt) }}
+                  </span>
+                  <div class="card-actions">
+                    <button
+                      mat-stroked-button
+                      (click)="state.removeTrackRecord(item.record.uid)"
+                    >
+                      Remover
+                    </button>
+                    <a
+                      mat-flat-button
+                      color="primary"
+                      [href]="item.liveJob?.url || item.record.jobSnapshot?.url || '#'"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Abrir Link
+                    </a>
+                  </div>
+                </div>
+              </article>
+            }
+          </section>
+        } @else {
+          <section class="empty-state-card">
+            <div class="empty-icon-circle">
+              <span class="ms-icon filled">bookmarks</span>
+            </div>
+            <h3>Nenhum registro nesta lista ainda</h3>
+            <p>
+              Marque vagas como <strong>Salvas</strong> ou <strong>Candidatadas</strong> nos cards do radar. Seus dados ficam salvos localmente no navegador e podem ser exportados em JSON a qualquer momento.
+            </p>
+            <button mat-flat-button color="primary" (click)="state.activeView.set('jobs')">
+              Ir para Vagas no Radar
+            </button>
+          </section>
+        }
+      }
+    </main>
+
+    <footer class="m3-footer">
+      <span>Radar Automatizado de Vagas SWE / IA / Dados • 50 Empresas (35 Nacionais Remotas + 15 Salvador/RMS)</span>
+      <span>100% Gratuito • Python + Gemini API + Angular Material 3 + GitHub Pages</span>
+    </footer>
+  </mat-drawer-content>
+</mat-drawer-container>

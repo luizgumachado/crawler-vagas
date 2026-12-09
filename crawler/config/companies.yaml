@@ -1,0 +1,753 @@
+# Catálogo Declarativo Oficial das 50 Empresas-Alvo
+# Fonte: especifica_o_de_crawler_vagas_swe.md
+#
+# Cada empresa pode declarar uma cadeia ordenada de `sources`.
+# O orquestrador tenta as fontes em ordem: se uma API estruturada retornar sucesso
+# com dados válidos do board, usa essa fonte; caso o board não exista (404), faz
+# fallback automático para a próxima estratégia configurada.
+
+companies:
+  # ===========================================================================
+  # PARTE 1: RADAR NACIONAL 100% REMOTO (35 Empresas)
+  # ===========================================================================
+
+  # --- Big Techs, Bancos, Fintechs & Dados ---
+  - id: serasa-experian
+    index: 1
+    name: "Serasa Experian"
+    group: nacional_remoto
+    sector: "Big Techs, Bancos, Fintechs & Dados"
+    ats_label: "Portal Próprio / SmartRecruiters"
+    careers_url: "https://www.serasaexperian.com.br/carreiras/"
+    notes: "Filtrar por Remoto e Programa de Estágio"
+    sources:
+      - type: smartrecruiters
+        company_id: "Experian"
+        country_filter: "BR"
+      - type: portal
+        url: "https://www.serasaexperian.com.br/carreiras/"
+
+  - id: motorola-solutions
+    index: 2
+    name: "Motorola Solutions"
+    group: nacional_remoto
+    sector: "Big Techs, Bancos, Fintechs & Dados"
+    ats_label: "Workday"
+    careers_url: "https://motorolasolutions.wd5.myworkdayjobs.com/pt-BR/Careers"
+    notes: "Filtrar por Brazil Remote Work"
+    sources:
+      - type: workday
+        tenant: "motorolasolutions"
+        shard: "wd5"
+        site: "Careers"
+        search_terms: ["Brazil"]
+
+  - id: nubank
+    index: 3
+    name: "Nubank"
+    group: nacional_remoto
+    sector: "Big Techs, Bancos, Fintechs & Dados"
+    ats_label: "Ashby / Greenhouse"
+    careers_url: "https://jobs.ashbyhq.com/nubank"
+    notes: "Coleta direta via Ashby Public Posting API"
+    sources:
+      - type: ashby
+        slug: "nubank"
+      - type: greenhouse
+        slug: "nubank"
+
+  - id: pagbank
+    index: 4
+    name: "PagBank (PagSeguro)"
+    group: nacional_remoto
+    sector: "Big Techs, Bancos, Fintechs & Dados"
+    ats_label: "Gupy"
+    careers_url: "https://pagseguro.gupy.io/"
+    notes: "Filtrar por Remoto + Estágio / Efetivo"
+    sources:
+      - type: gupy
+        subdomain: "pagseguro"
+        company_search: "PagBank"
+
+  - id: picpay
+    index: 5
+    name: "PicPay"
+    group: nacional_remoto
+    sector: "Big Techs, Bancos, Fintechs & Dados"
+    ats_label: "Portal Próprio / Gupy"
+    careers_url: "https://picpay.com/pt-br/institucional/carreira"
+    notes: "Checar redirecionamento de vagas para Gupy"
+    sources:
+      - type: gupy
+        subdomain: "picpay"
+        company_search: "PicPay"
+      - type: greenhouse
+        slug: "picpay"
+      - type: portal
+        url: "https://picpay.com/pt-br/institucional/carreira"
+
+  - id: c6-bank
+    index: 6
+    name: "C6 Bank"
+    group: nacional_remoto
+    sector: "Big Techs, Bancos, Fintechs & Dados"
+    ats_label: "Greenhouse / Gupy"
+    careers_url: "https://job-boards.greenhouse.io/c6bank"
+    notes: "Filtrar por área de Tecnologia e Dados"
+    sources:
+      - type: greenhouse
+        slug: "c6bank"
+      - type: gupy
+        subdomain: "c6bank"
+        company_search: "C6 Bank"
+
+  - id: stone
+    index: 7
+    name: "Stone Co."
+    group: nacional_remoto
+    sector: "Big Techs, Bancos, Fintechs & Dados"
+    ats_label: "Portal Próprio (Jornada)"
+    careers_url: "https://jornada.stone.com.br/"
+    notes: "Monitorar Tecnologia e Recruta Stone"
+    sources:
+      - type: greenhouse
+        slug: "stone"
+      - type: portal
+        url: "https://jornada.stone.com.br/"
+      - type: google_search
+        query: "Stone Tecnologia jornada.stone.com.br vaga estágio OR júnior software OR dados"
+
+  - id: creditas
+    index: 8
+    name: "Creditas"
+    group: nacional_remoto
+    sector: "Big Techs, Bancos, Fintechs & Dados"
+    ats_label: "Greenhouse / Portal Próprio"
+    careers_url: "https://carreiras.creditas.com/"
+    notes: "Checar vagas em Engenharia e Dados"
+    sources:
+      - type: greenhouse
+        slug: "creditas"
+      - type: gupy
+        subdomain: "creditas"
+        company_search: "Creditas"
+      - type: portal
+        url: "https://carreiras.creditas.com/"
+
+  - id: b3
+    index: 9
+    name: "B3 (Bolsa do Brasil)"
+    group: nacional_remoto
+    sector: "Big Techs, Bancos, Fintechs & Dados"
+    ats_label: "Portal Próprio / Gupy"
+    careers_url: "https://www.b3.com.br/pt_br/b3/institucional/trabalhe-na-b3/vagas.htm"
+    notes: "Possui botão específico Quero estagiar na B3"
+    sources:
+      - type: gupy
+        subdomain: "vemprab3"
+        company_search: "B3"
+      - type: portal
+        url: "https://www.b3.com.br/pt_br/b3/institucional/trabalhe-na-b3/vagas.htm"
+
+  - id: equifax-boavista
+    index: 10
+    name: "Boa Vista / Equifax"
+    group: nacional_remoto
+    sector: "Big Techs, Bancos, Fintechs & Dados"
+    ats_label: "Workday / Portal Próprio"
+    careers_url: "https://careers.equifax.com/"
+    notes: "Filtrar localização por Brazil"
+    sources:
+      - type: workday
+        tenant: "equifax"
+        shard: "wd5"
+        site: "External"
+        search_terms: ["Brazil"]
+      - type: google_search
+        query: "Equifax Boa Vista Brasil vaga estágio OR júnior software OR dados"
+
+  # --- Gigantes de Produto Digital & Consumo ---
+  - id: grupo-boticario
+    index: 11
+    name: "Grupo Boticário"
+    group: nacional_remoto
+    sector: "Gigantes de Produto Digital & Consumo"
+    ats_label: "Gupy / Portal Próprio"
+    careers_url: "https://www.grupoboticario.com.br/carreiras/"
+    notes: "Monitorar GB Tech e Programa de Estágio"
+    sources:
+      - type: gupy
+        subdomain: "grupoboticario"
+        company_search: "Grupo Boticário"
+
+  - id: ifood
+    index: 12
+    name: "iFood"
+    group: nacional_remoto
+    sector: "Gigantes de Produto Digital & Consumo"
+    ats_label: "Portal Próprio / Greenhouse"
+    careers_url: "https://carreiras.ifood.com.br/"
+    notes: "Filtrar por Engenharia, Dados e AI"
+    sources:
+      - type: greenhouse
+        slug: "ifood"
+      - type: portal
+        url: "https://carreiras.ifood.com.br/"
+
+  - id: mercado-livre
+    index: 13
+    name: "Mercado Livre (Meli)"
+    group: nacional_remoto
+    sector: "Gigantes de Produto Digital & Consumo"
+    ats_label: "Eightfold / Portal Próprio"
+    careers_url: "https://careers-meli.mercadolibre.com/"
+    notes: "Filtrar por Brazil + IT Bootcamp / Estágio"
+    sources:
+      - type: eightfold
+        host: "mercadolibre.eightfold.ai"
+        domain: "mercadolibre.com"
+        location: "Brazil"
+      - type: portal
+        url: "https://careers-meli.mercadolibre.com/"
+
+  - id: ambev-tech
+    index: 14
+    name: "Ambev Tech"
+    group: nacional_remoto
+    sector: "Gigantes de Produto Digital & Consumo"
+    ats_label: "Gupy"
+    careers_url: "https://ambevtech.gupy.io/"
+    notes: "Usar o subdomínio ambevtech (foco em TI)"
+    sources:
+      - type: gupy
+        subdomain: "ambevtech"
+        company_search: "Ambev Tech"
+
+  - id: nestle-brasil
+    index: 15
+    name: "Nestlé Brasil"
+    group: nacional_remoto
+    sector: "Gigantes de Produto Digital & Consumo"
+    ats_label: "SAP SuccessFactors / Portal"
+    careers_url: "https://www.nestle.com.br/carreiras"
+    notes: "Monitorar Estágio em TI e Automação"
+    sources:
+      - type: successfactors
+        base_url: "https://jobdetails.nestle.com"
+        search_path: "/job/search"
+        location_query: "Brazil"
+      - type: portal
+        url: "https://www.nestle.com.br/carreiras"
+      - type: google_search
+        query: "Nestlé Brasil vaga estágio OR júnior tecnologia OR dados OR software"
+
+  - id: vivo
+    index: 16
+    name: "Vivo (Telefônica)"
+    group: nacional_remoto
+    sector: "Gigantes de Produto Digital & Consumo"
+    ats_label: "Gupy"
+    careers_url: "https://vivo.gupy.io/"
+    notes: "Monitorar Programa de Estágio Vivo"
+    sources:
+      - type: gupy
+        subdomain: "vivo"
+        company_search: "Vivo"
+
+  - id: rd-saude
+    index: 17
+    name: "RD Saúde (RaiaDrogasil)"
+    group: nacional_remoto
+    sector: "Gigantes de Produto Digital & Consumo"
+    ats_label: "Gupy"
+    careers_url: "https://rdsaude-corporativo.gupy.io/"
+    notes: "Filtrar por RD Tech / Corporativo Remoto"
+    sources:
+      - type: gupy
+        subdomain: "rdsaude-corporativo"
+        company_search: "RD Saúde"
+
+  - id: lojas-renner
+    index: 18
+    name: "Lojas Renner"
+    group: nacional_remoto
+    sector: "Gigantes de Produto Digital & Consumo"
+    ats_label: "Gupy"
+    careers_url: "https://lojasrenner.gupy.io/"
+    notes: "Filtrar por Tecnologia / Realize"
+    sources:
+      - type: gupy
+        subdomain: "lojasrenner"
+        company_search: "Lojas Renner"
+
+  - id: natura
+    index: 19
+    name: "Natura &Co"
+    group: nacional_remoto
+    sector: "Gigantes de Produto Digital & Consumo"
+    ats_label: "SAP SuccessFactors / Portal"
+    careers_url: "https://www.natura.com.br/carreiras"
+    notes: "Checar trilhas de Tecnologia Digital"
+    sources:
+      - type: gupy
+        subdomain: "natura"
+        company_search: "Natura"
+      - type: portal
+        url: "https://www.natura.com.br/carreiras"
+      - type: google_search
+        query: "Natura carreiras vaga estágio OR júnior tecnologia OR software OR dados"
+
+  - id: quintoandar
+    index: 20
+    name: "QuintoAndar"
+    group: nacional_remoto
+    sector: "Gigantes de Produto Digital & Consumo"
+    ats_label: "Lever / Greenhouse / Portal"
+    careers_url: "https://carreiras.quintoandar.com.br/"
+    notes: "Cultura remote-first para Engenharia"
+    sources:
+      - type: greenhouse
+        slug: "quintoandar"
+      - type: lever
+        slug: "quintoandar"
+
+  # --- Consultorias Globais & Fábricas de Software ---
+  - id: ciandt
+    index: 21
+    name: "CI&T"
+    group: nacional_remoto
+    sector: "Consultorias Globais & Fábricas de Software"
+    ats_label: "Portal Próprio / Lever"
+    careers_url: "https://ciandt.com/br/pt-br/carreiras"
+    notes: "Alto volume em Java, Angular e GenAI"
+    sources:
+      - type: lever
+        slug: "ciandt"
+      - type: greenhouse
+        slug: "ciandt"
+      - type: smartrecruiters
+        company_id: "CIT"
+        country_filter: "BR"
+      - type: portal
+        url: "https://ciandt.com/br/pt-br/carreiras/vagas"
+
+  - id: thoughtworks
+    index: 22
+    name: "Thoughtworks"
+    group: nacional_remoto
+    sector: "Consultorias Globais & Fábricas de Software"
+    ats_label: "Greenhouse / Portal Próprio"
+    careers_url: "https://www.thoughtworks.com/pt-br/careers/jobs"
+    notes: "Filtrar localização por Brazil"
+    sources:
+      - type: greenhouse
+        slug: "thoughtworks"
+      - type: portal
+        url: "https://www.thoughtworks.com/rest/careers/jobs"
+      - type: portal
+        url: "https://www.thoughtworks.com/pt-br/careers/jobs"
+
+  - id: gft
+    index: 23
+    name: "GFT Technologies"
+    group: nacional_remoto
+    sector: "Consultorias Globais & Fábricas de Software"
+    ats_label: "SAP SuccessFactors"
+    careers_url: "https://jobs.gft.com/"
+    notes: "Filtrar país Brazil + Remote"
+    sources:
+      - type: successfactors
+        base_url: "https://jobs.gft.com"
+        search_path: "/search/"
+        location_query: "Brazil"
+      - type: portal
+        url: "https://jobs.gft.com/search/?q=&locationsearch=Brazil"
+
+  - id: dbc-company
+    index: 24
+    name: "DBC Company"
+    group: nacional_remoto
+    sector: "Consultorias Globais & Fábricas de Software"
+    ats_label: "Portal Próprio"
+    careers_url: "https://vagas.dbccompany.com.br/"
+    notes: "Monitorar também o programa Vem Ser DBC"
+    sources:
+      - type: gupy
+        subdomain: "dbccompany"
+        company_search: "DBC Company"
+      - type: portal
+        url: "https://vagas.dbccompany.com.br/"
+
+  - id: compass-uol
+    index: 25
+    name: "Compass UOL"
+    group: nacional_remoto
+    sector: "Consultorias Globais & Fábricas de Software"
+    ats_label: "Gupy / Portal Próprio"
+    careers_url: "https://compass.uol/pt/carreiras/"
+    notes: "Forte em bolsas/estágio AWS, Java e IA"
+    sources:
+      - type: gupy
+        subdomain: "compassuol"
+        company_search: "Compass UOL"
+      - type: portal
+        url: "https://compass.uol/pt/carreiras/"
+
+  - id: accenture-brasil
+    index: 26
+    name: "Accenture Brasil"
+    group: nacional_remoto
+    sector: "Consultorias Globais & Fábricas de Software"
+    ats_label: "Portal Próprio"
+    careers_url: "https://www.accenture.com/br-pt/careers"
+    notes: "Filtrar por Estágio e Tecnologia"
+    sources:
+      - type: workday
+        tenant: "accenture"
+        shard: "wd103"
+        site: "AccentureCareers"
+        search_terms: ["Brasil", "Brazil"]
+      - type: portal
+        url: "https://www.accenture.com/br-pt/careers/jobsearch"
+
+  - id: ey
+    index: 27
+    name: "EY (Ernst & Young)"
+    group: nacional_remoto
+    sector: "Consultorias Globais & Fábricas de Software"
+    ats_label: "SAP SuccessFactors"
+    careers_url: "https://careers.ey.com/"
+    notes: "Filtrar por Brazil + Technology Consulting"
+    sources:
+      - type: successfactors
+        base_url: "https://careers.ey.com"
+        search_path: "/ey/search/"
+        location_query: "Brazil"
+      - type: portal
+        url: "https://careers.ey.com/ey/search/?q=&locationsearch=Brazil"
+
+  - id: deloitte-brasil
+    index: 28
+    name: "Deloitte Brasil"
+    group: nacional_remoto
+    sector: "Consultorias Globais & Fábricas de Software"
+    ats_label: "Portal Próprio"
+    careers_url: "https://www2.deloitte.com/br/pt/careers/job-search.html"
+    notes: "Filtrar por Estágio / Consultoria Tech"
+    sources:
+      - type: gupy
+        subdomain: "deloitte"
+        company_search: "Deloitte"
+      - type: portal
+        url: "https://apply.deloitte.com/careers/SearchJobs/Brazil"
+      - type: google_search
+        query: "Deloitte Brasil vaga estágio OR júnior tecnologia OR dados OR software"
+
+  - id: stefanini
+    index: 29
+    name: "Stefanini"
+    group: nacional_remoto
+    sector: "Consultorias Globais & Fábricas de Software"
+    ats_label: "Portal Próprio / Gupy"
+    careers_url: "https://stefanini.com/pt-br/carreiras"
+    notes: "Fluxo contínuo de vagas remotas em TI"
+    sources:
+      - type: gupy
+        subdomain: "stefanini"
+        company_search: "Stefanini"
+      - type: portal
+        url: "https://stefanini.com/pt-br/carreiras"
+
+  - id: totvs
+    index: 30
+    name: "TOTVS"
+    group: nacional_remoto
+    sector: "Consultorias Globais & Fábricas de Software"
+    ats_label: "Portal TOTVS / Attrax"
+    careers_url: "https://www.totvs.com/trabalhe-conosco/"
+    notes: "Filtrar por Remoto e Desenvolvimento"
+    sources:
+      - type: portal
+        url: "https://www.totvs.com/trabalhe-conosco/"
+      - type: google_search
+        query: "TOTVS vaga estágio OR júnior desenvolvedor OR dados OR software remoto"
+
+  # --- Startups & Scale-ups Remote-First ---
+  - id: vtex
+    index: 31
+    name: "VTEX"
+    group: nacional_remoto
+    sector: "Startups & Scale-ups Remote-First"
+    ats_label: "Lever / Portal Próprio"
+    careers_url: "https://careers.vtex.com/"
+    notes: "Filtrar por Software Engineering / Brazil"
+    sources:
+      - type: greenhouse
+        slug: "vtex"
+      - type: lever
+        slug: "vtex"
+      - type: portal
+        url: "https://careers.vtex.com/"
+
+  - id: hotmart
+    index: 32
+    name: "Hotmart"
+    group: nacional_remoto
+    sector: "Startups & Scale-ups Remote-First"
+    ats_label: "Portal Próprio / Greenhouse"
+    careers_url: "https://hotmart.com/pt-br/trabalhe-conosco/vagas"
+    notes: "Checar AI Engineer e Software Engineering"
+    sources:
+      - type: portal
+        url: "https://hotmart.com/pt-br/trabalhe-conosco/vagas"
+      - type: google_search
+        query: "Hotmart vaga estágio OR júnior software OR IA OR dados"
+
+  - id: loft
+    index: 33
+    name: "Loft"
+    group: nacional_remoto
+    sector: "Startups & Scale-ups Remote-First"
+    ats_label: "Teamtailor RSS / Portal"
+    careers_url: "https://loft.teamtailor.com/"
+    notes: "Modelo Loft Anywhere (remoto)"
+    sources:
+      - type: rss
+        url: "https://loft.teamtailor.com/jobs.rss"
+
+  - id: rd-station
+    index: 34
+    name: "RD Station"
+    group: nacional_remoto
+    sector: "Startups & Scale-ups Remote-First"
+    ats_label: "Gupy / Greenhouse"
+    careers_url: "https://www.rdstation.com/trabalhe-conosco/"
+    notes: "Foco em SaaS, Engenharia e Dados"
+    sources:
+      - type: gupy
+        subdomain: "rdstation"
+        company_search: "RD Station"
+      - type: greenhouse
+        slug: "rdstation"
+
+  - id: solides
+    index: 35
+    name: "Sólides"
+    group: nacional_remoto
+    sector: "Startups & Scale-ups Remote-First"
+    ats_label: "Sólides Vagas"
+    careers_url: "https://vagas.solides.com.br/"
+    notes: "Usa a própria plataforma Sólides"
+    sources:
+      - type: portal
+        url: "https://vagas.solides.com.br/"
+      - type: google_search
+        query: "Sólides vaga estágio OR júnior desenvolvedor OR dados remoto"
+
+  # ===========================================================================
+  # PARTE 2: RADAR LOCAL — SALVADOR & REGIÃO METROPOLITANA (15 Empresas)
+  # ===========================================================================
+
+  # --- Empresas de Produto & Startups Nascidas na Bahia ---
+  - id: jusbrasil
+    index: 36
+    name: "Jusbrasil"
+    group: salvador_rms
+    sector: "Empresas de Produto & Startups Nascidas na Bahia"
+    ats_label: "Greenhouse"
+    careers_url: "https://job-boards.greenhouse.io/jusbrasil"
+    notes: "API JSON do Greenhouse disponível; remoto/hub SSA"
+    sources:
+      - type: greenhouse
+        slug: "jusbrasil"
+
+  - id: escavador
+    index: 37
+    name: "Escavador"
+    group: salvador_rms
+    sector: "Empresas de Produto & Startups Nascidas na Bahia"
+    ats_label: "Portal Próprio / LinkedIn"
+    careers_url: "https://www.escavador.com/carreiras"
+    notes: "Checar também LinkedIn Jobs da empresa"
+    sources:
+      - type: portal
+        url: "https://www.escavador.com/carreiras"
+      - type: google_search
+        query: "Escavador Salvador vaga desenvolvedor OR software OR estágio OR dados"
+
+  - id: cubos-tecnologia
+    index: 38
+    name: "Cubos Tecnologia"
+    group: salvador_rms
+    sector: "Empresas de Produto & Startups Nascidas na Bahia"
+    ats_label: "Portal Próprio / Gupy"
+    careers_url: "https://cubos.io/carreiras"
+    notes: "Sede em Salvador; checar vagas híbridas/remotas"
+    sources:
+      - type: gupy
+        subdomain: "cubostecnologia"
+        company_search: "Cubos Tecnologia"
+      - type: portal
+        url: "https://cubos.io/carreiras"
+      - type: google_search
+        query: "Cubos Tecnologia Salvador vaga desenvolvedor OR estágio OR júnior"
+
+  - id: caffeine-army
+    index: 39
+    name: "Caffeine Army"
+    group: salvador_rms
+    sector: "Empresas de Produto & Startups Nascidas na Bahia"
+    ats_label: "Gupy / LinkedIn"
+    careers_url: "https://www.linkedin.com/company/caffeinearmy/jobs/"
+    notes: "Sede em Salvador; monitorar vagas no LinkedIn"
+    sources:
+      - type: gupy
+        subdomain: "caffeinearmy"
+        company_search: "Caffeine Army"
+      - type: google_search
+        query: "Caffeine Army Salvador vaga tecnologia OR dados OR software OR estágio"
+
+  - id: i4sea
+    index: 40
+    name: "i4sea"
+    group: salvador_rms
+    sector: "Empresas de Produto & Startups Nascidas na Bahia"
+    ats_label: "Portal Próprio / LinkedIn"
+    careers_url: "https://www.linkedin.com/company/i4sea/jobs/"
+    notes: "Parque Tecnológico da Bahia; foco em Dados/SWE"
+    sources:
+      - type: google_search
+        query: "i4sea Salvador vaga software OR dados OR python OR estágio"
+
+  - id: hub-salvador
+    index: 41
+    name: "Hub Salvador (Ecossistema)"
+    group: salvador_rms
+    sector: "Empresas de Produto & Startups Nascidas na Bahia"
+    ats_label: "Portal / Comunidade"
+    careers_url: "https://hubsalvador.com.br/"
+    notes: "Monitorar startups residentes e mural de vagas"
+    sources:
+      - type: portal
+        url: "https://hubsalvador.com.br/"
+      - type: google_search
+        query: "Hub Salvador vaga tecnologia OR desenvolvedor OR estágio"
+
+  # --- Institutos de P&D & Software Houses (Parque Tecnológico / Salvador) ---
+  - id: senai-cimatec
+    index: 42
+    name: "SENAI CIMATEC"
+    group: salvador_rms
+    sector: "Institutos de P&D & Software Houses (Parque Tecnológico / Salvador)"
+    ats_label: "Portal Próprio / Gupy"
+    careers_url: "https://senaicimatec.com.br/trabalhe-conosco/"
+    notes: "Monitorar Estágio e Bolsa de Pesquisa (IA/SWE)"
+    sources:
+      - type: gupy
+        subdomain: "fieb"
+        company_search: "SENAI CIMATEC"
+      - type: portal
+        url: "https://senaicimatec.com.br/trabalhe-conosco/"
+      - type: google_search
+        query: "SENAI CIMATEC Salvador vaga estágio OR bolsista software OR IA OR dados"
+
+  - id: instituto-reconcavo
+    index: 43
+    name: "Instituto Recôncavo (IRT)"
+    group: salvador_rms
+    sector: "Institutos de P&D & Software Houses (Parque Tecnológico / Salvador)"
+    ats_label: "Portal Próprio / LinkedIn"
+    careers_url: "https://www.linkedin.com/company/instituto-reconcavo-de-tecnologia/jobs/"
+    notes: "Parque Tecnológico; forte em IA e Visão Comp."
+    sources:
+      - type: google_search
+        query: "\"Instituto Recôncavo de Tecnologia\" vaga desenvolvedor OR IA OR estágio OR júnior"
+
+  - id: cepedi
+    index: 44
+    name: "CEPEDI"
+    group: salvador_rms
+    sector: "Institutos de P&D & Software Houses (Parque Tecnológico / Salvador)"
+    ats_label: "Portal Próprio / LinkedIn"
+    careers_url: "https://cepedi.org.br/"
+    notes: "Checar editais de bolsas, projetos e vagas"
+    sources:
+      - type: portal
+        url: "https://cepedi.org.br/"
+      - type: google_search
+        query: "CEPEDI edital bolsa OR vaga software OR IA OR python OR java"
+
+  - id: softwell-solutions
+    index: 45
+    name: "Softwell Solutions"
+    group: salvador_rms
+    sector: "Institutos de P&D & Software Houses (Parque Tecnológico / Salvador)"
+    ats_label: "Formulário Próprio / LinkedIn"
+    careers_url: "https://softwell.com.br/trabalhe-conosco/"
+    notes: "Checar Maker Jobs e LinkedIn da empresa"
+    sources:
+      - type: portal
+        url: "https://softwell.com.br/trabalhe-conosco/"
+      - type: google_search
+        query: "\"Softwell Solutions\" Salvador vaga desenvolvedor OR estágio OR júnior"
+
+  - id: zcr-informatica
+    index: 46
+    name: "ZCR Informática"
+    group: salvador_rms
+    sector: "Institutos de P&D & Software Houses (Parque Tecnológico / Salvador)"
+    ats_label: "Portal Próprio / LinkedIn"
+    careers_url: "https://www.linkedin.com/company/zcr-informatica/jobs/"
+    notes: "Residente no Parque Tecnológico da Bahia"
+    sources:
+      - type: google_search
+        query: "\"ZCR Informática\" Salvador vaga desenvolvedor OR estágio OR software"
+
+  - id: tw2-sistemas
+    index: 47
+    name: "TW2 Sistemas"
+    group: salvador_rms
+    sector: "Institutos de P&D & Software Houses (Parque Tecnológico / Salvador)"
+    ats_label: "Portal Próprio / LinkedIn"
+    careers_url: "https://www.linkedin.com/company/tw2-sistemas/jobs/"
+    notes: "Ecossistema de software de Salvador"
+    sources:
+      - type: google_search
+        query: "\"TW2 Sistemas\" Salvador vaga desenvolvedor OR estágio OR software"
+
+  # --- Grandes Operações Corporativas com TI em Salvador/RMS ---
+  - id: neoenergia-coelba
+    index: 48
+    name: "Neoenergia Coelba"
+    group: salvador_rms
+    sector: "Grandes Operações Corporativas com TI em Salvador/RMS"
+    ats_label: "Portal Próprio / Gupy"
+    careers_url: "https://www.neoenergia.com/programa-de-estagio"
+    notes: "Monitorar abertura anual (geralmente 2º semestre)"
+    sources:
+      - type: google_search
+        query: "\"Neoenergia\" Coelba Salvador vaga estágio OR júnior tecnologia OR dados"
+
+  - id: petroreconcavo
+    index: 49
+    name: "PetroReconcavo"
+    group: salvador_rms
+    sector: "Grandes Operações Corporativas com TI em Salvador/RMS"
+    ats_label: "Portal / LinkedIn"
+    careers_url: "https://petroreconcavo.com.br/"
+    notes: "Sede em Salvador; monitorar TI e Dados"
+    sources:
+      - type: google_search
+        query: "\"PetroReconcavo\" Salvador OR Bahia vaga estágio OR júnior TI OR dados OR software"
+
+  - id: braskem
+    index: 50
+    name: "Braskem"
+    group: salvador_rms
+    sector: "Grandes Operações Corporativas com TI em Salvador/RMS"
+    ats_label: "Portal Próprio / Gupy"
+    careers_url: "https://www.braskem.com.br/carreiras"
+    notes: "Filtrar por Salvador e Camaçari (Polo)"
+    sources:
+      - type: google_search
+        query: "\"Braskem\" Salvador OR Camaçari vaga estágio OR júnior TI OR dados OR automação"

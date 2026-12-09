@@ -1,0 +1,120 @@
+name: Crawl Vagas & Deploy GitHub Pages
+
+on:
+  schedule:
+    # Executa diariamente às 07:30 BRT (10:30 UTC)
+    - cron: '30 10 * * *'
+  workflow_dispatch:
+    inputs:
+      disable_ai:
+        description: 'Executar sem chamadas à Gemini API (apenas modo determinístico)'
+        required: false
+        default: false
+        type: boolean
+  push:
+    branches:
+      - master
+      - main
+    paths-ignore:
+      - 'data/**'
+      - 'frontend/public/data/**'
+      - '**.md'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'pages-and-crawler'
+  cancel-in-progress: false
+
+jobs:
+  crawl-build-and-prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Restaurar estado incremental SQLite (histórico & cache ETag)
+        uses: actions/cache/restore@v4
+        with:
+          path: data/crawler_state.db
+          key: crawler-sqlite-${{ github.run_id }}
+          restore-keys: |
+            crawler-sqlite-
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: crawler/requirements.txt
+
+      - name: Instalar dependências do Crawler
+        run: pip install -r crawler/requirements.txt
+
+      - name: Executar testes unitários do Crawler
+        run: pytest crawler/tests/ -v
+
+      - name: Executar Crawler nas 50 Empresas
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: gemini-2.5-flash
+        run: |
+          EXTRA_ARGS=""
+          if [ "${{ inputs.disable_ai }}" = "true" ]; then
+            EXTRA_ARGS="--no-ai"
+          fi
+          python crawler/run.py $EXTRA_ARGS
+
+      - name: Salvar estado incremental SQLite no cache
+        uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: data/crawler_state.db
+          key: crawler-sqlite-${{ github.run_id }}
+
+      - name: Versionar feeds JSON atualizados no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/jobs.json data/companies_status.json data/meta.json frontend/public/data/
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(data): atualiza radar diário de vagas [skip ci]"
+            git push
+          fi
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package.json
+
+      - name: Instalar dependências e compilar Angular Material 3
+        working-directory: frontend
+        run: |
+          npm install
+          npm run build:ghpages
+          cp dist/radar-vagas-swe/browser/index.html dist/radar-vagas-swe/browser/404.html
+          touch dist/radar-vagas-swe/browser/.nojekyll
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Empacotar artefato do GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist/radar-vagas-swe/browser
+
+  deploy-pages:
+    needs: crawl-build-and-prepare
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
